@@ -1,0 +1,1465 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lisbes Backstube</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1F6B4A">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Backstube">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#EAF0E3;
+    --panel:#F6FAF1;
+    --ink:#16261A;
+    --ink-soft:#586A56;
+    --line:#D2DEC8;
+    --line-strong:#B7C9A9;
+    --honey:#3C8A4D;
+    --honey-deep:#2D7140;
+    --proof:#1F6B4A;
+    --proof-soft:#DEEEE2;
+    --rye:#A23B2E;
+    --radius:10px;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Inter',system-ui,sans-serif;
+    line-height:1.5;
+    padding:clamp(16px,4vw,48px);
+  }
+  .wrap{max-width:760px;margin:0 auto}
+
+  /* ---- header ---- */
+  header{margin-bottom:32px}
+  .eyebrow{
+    font-family:'Space Mono',monospace;
+    font-size:12px;letter-spacing:.18em;text-transform:uppercase;
+    color:var(--proof);margin:0 0 6px;
+  }
+  h1{
+    font-family:'Fraunces',serif;font-weight:600;
+    font-size:clamp(30px,7vw,46px);line-height:1.02;
+    margin:0;letter-spacing:-.01em;
+  }
+  .lede{color:var(--ink-soft);margin:10px 0 0;max-width:48ch;font-size:15px}
+
+  /* ---- cards ---- */
+  .card{
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:clamp(18px,3.5vw,28px);
+    margin-top:24px;
+  }
+  .card h2{
+    font-family:'Fraunces',serif;font-weight:600;font-size:21px;
+    margin:0 0 4px;display:flex;align-items:baseline;gap:10px;
+  }
+  .card h2 .num{
+    font-family:'Space Mono',monospace;font-size:13px;font-weight:700;
+    color:var(--honey);
+  }
+  .card .hint{color:var(--ink-soft);font-size:13.5px;margin:0 0 20px}
+
+  label{display:block;font-size:13px;font-weight:500;margin-bottom:6px;color:var(--ink-soft)}
+
+  input[type=text],input[type=number]{
+    width:100%;font-family:'Space Mono',monospace;font-size:16px;
+    padding:11px 12px;background:#fff;color:var(--ink);
+    border:1px solid var(--line-strong);border-radius:8px;
+  }
+  input:focus-visible{outline:2px solid var(--proof);outline-offset:1px;border-color:var(--proof)}
+
+  /* ---- Tabs ---- */
+  .tabs{
+    display:inline-flex;gap:4px;background:#fff;border:1px solid var(--line-strong);
+    border-radius:11px;padding:4px;margin-bottom:18px;
+  }
+  .tab{
+    font-family:'Inter',sans-serif;font-size:14px;font-weight:600;
+    padding:9px 18px;border:none;background:none;border-radius:8px;color:var(--ink-soft);
+    cursor:pointer;transition:background .15s,color .15s,box-shadow .15s;
+  }
+  .tab:hover{color:var(--ink)}
+  .tab[aria-selected="true"]{background:var(--proof);color:#fff}
+  .tab:focus-visible{outline:2px solid var(--proof);outline-offset:2px}
+  .tabpanel[hidden]{display:none}
+
+  /* ---- converter grids ---- */
+  .conv-grid{display:grid;grid-template-columns:1fr auto 1fr;gap:14px;align-items:end}
+  .eq{align-self:center;margin-bottom:6px;font-family:'Space Mono',monospace;font-size:22px;color:var(--ink-soft)}
+  .sd-grid{display:grid;grid-template-columns:1fr;gap:13px}
+  .equiv{
+    margin-top:16px;display:flex;flex-wrap:wrap;gap:8px;
+  }
+  .chip{
+    font-family:'Space Mono',monospace;font-size:12.5px;
+    background:#fff;border:1px solid var(--line);border-radius:999px;
+    padding:6px 11px;color:var(--ink-soft);
+  }
+  .chip b{color:var(--ink)}
+  .flour-note{
+    margin-top:14px;font-size:13px;color:var(--proof);
+    background:var(--proof-soft);border-radius:8px;padding:10px 12px;
+  }
+
+  /* ---- recipe table ---- */
+  .target-row{
+    display:flex;flex-wrap:wrap;gap:14px 22px;align-items:flex-end;
+    margin-bottom:18px;
+  }
+  .target-row .field{flex:1 1 150px;min-width:130px}
+  .factor{
+    font-family:'Space Mono',monospace;font-weight:700;font-size:15px;
+    color:var(--proof);background:var(--proof-soft);
+    padding:11px 14px;border-radius:8px;white-space:nowrap;align-self:end;
+  }
+
+  .tbl{width:100%;border-collapse:collapse;margin-top:4px}
+  .tbl thead th{
+    text-align:left;font-size:11px;letter-spacing:.08em;text-transform:uppercase;
+    color:var(--ink-soft);font-weight:600;padding:0 8px 8px;border-bottom:1px solid var(--line-strong);
+  }
+  .tbl thead th.scaled{color:var(--proof)}
+  .tbl td{padding:8px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+  .tbl tr:last-child td{border-bottom:none}
+  .tbl input{padding:9px 10px;font-size:15px}
+  .col-name input{font-family:'Inter',sans-serif;font-size:15px}
+  .col-amt{width:92px}.col-amt input{text-align:right}
+  .col-unit{width:78px}
+  .col-ref{width:36px;text-align:center}
+  .col-scaled{width:118px;text-align:right}
+  .col-del{width:34px;text-align:center}
+  .scaled-pill{
+    display:inline-flex;align-items:baseline;gap:3px;
+    background:var(--proof-soft);border:1.5px solid var(--proof);
+    border-radius:8px;padding:5px 9px;
+  }
+  .scaled-val{
+    font-family:'Space Mono',monospace;font-weight:700;font-size:16px;color:var(--proof);
+  }
+  .scaled-unit{font-family:'Space Mono',monospace;font-size:11.5px;color:var(--proof);opacity:.75}
+  input[type=radio]{width:18px;height:18px;accent-color:var(--proof);cursor:pointer}
+  .icon-btn{
+    border:none;background:none;cursor:pointer;color:var(--ink-soft);
+    font-size:18px;line-height:1;padding:4px;border-radius:6px;
+  }
+  .icon-btn:hover{color:var(--rye);background:#fff}
+  .icon-btn:focus-visible{outline:2px solid var(--proof);outline-offset:1px}
+
+  .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+  .btn{
+    font-family:'Inter',sans-serif;font-size:14px;font-weight:600;
+    padding:10px 16px;border-radius:8px;cursor:pointer;border:1px solid transparent;
+    transition:background .15s,border-color .15s,color .15s,box-shadow .15s,transform .08s;
+  }
+  .btn:hover{box-shadow:0 2px 10px rgba(0,0,0,.10)}
+  .btn:active{transform:translateY(1px);box-shadow:none}
+  .btn-primary{background:var(--honey);color:#fff}
+  .btn-primary:hover{background:var(--honey-deep)}
+  .btn-ghost{background:#fff;border-color:var(--line-strong);color:var(--ink)}
+  .btn-ghost:hover{border-color:var(--proof);color:var(--proof)}
+  .btn-add{background:#fff;color:var(--proof);border:1.5px solid var(--proof);font-weight:600}
+  .btn-add:hover{background:var(--proof-soft);border-color:var(--honey-deep)}
+  .btn:focus-visible{outline:2px solid var(--proof);outline-offset:2px}
+
+  /* ---- Rezeptverwaltung ---- */
+  .mgr{
+    background:var(--proof-soft);border:1px solid var(--line);
+    border-radius:var(--radius);padding:14px;margin-bottom:20px;
+    display:flex;flex-direction:column;gap:10px;
+  }
+  .mgr .line{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .mgr select{
+    flex:1 1 160px;min-width:140px;font-family:'Inter',sans-serif;font-size:14px;
+    padding:10px 11px;background:#fff;color:var(--ink);
+    border:1px solid var(--line-strong);border-radius:8px;
+  }
+  .mgr input[type=text]{flex:1 1 160px;min-width:140px}
+  .mgr select:focus-visible{outline:2px solid var(--proof);outline-offset:1px}
+  .btn-sm{font-size:13px;padding:9px 13px}
+  .filebtn{position:relative;overflow:hidden}
+  .filebtn input[type=file]{
+    position:absolute;inset:0;opacity:0;cursor:pointer;font-size:0;
+  }
+  .mgr-status{font-size:12.5px;color:var(--proof);min-height:1em;margin:0}
+  .mgr-status.warn{color:var(--rye)}
+
+  .steps-block{margin-top:18px}
+  .steps-block textarea{
+    width:100%;font-family:'Inter',sans-serif;font-size:14.5px;line-height:1.55;
+    padding:11px 12px;background:#fff;color:var(--ink);
+    border:1px solid var(--line-strong);border-radius:8px;resize:vertical;min-height:96px;
+  }
+  .steps-block textarea:focus-visible{outline:2px solid var(--proof);outline-offset:1px;border-color:var(--proof)}
+
+  .image-block{margin-top:18px}
+  .image-block > label{display:block;font-size:13px;font-weight:500;margin-bottom:6px;color:var(--ink-soft)}
+  .image-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .image-preview{margin-top:12px}
+  .image-preview img{
+    display:block;max-width:100%;max-height:240px;border-radius:10px;
+    border:1px solid var(--line-strong);
+  }
+
+  /* ---- Übersicht aller Rezepte ---- */
+  .ov-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+  .ov-card{
+    background:#fff;border:1px solid var(--line-strong);border-radius:10px;
+    overflow:hidden;display:flex;flex-direction:column;
+    transition:box-shadow .15s,border-color .15s;
+  }
+  .ov-card:hover{box-shadow:0 4px 14px rgba(0,0,0,.10);border-color:var(--proof)}
+  .ov-thumb{
+    height:110px;background:var(--proof-soft);display:grid;place-items:center;
+    font-size:34px;color:var(--proof);overflow:hidden;
+  }
+  .ov-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+  .ov-body{padding:11px 13px 13px;display:flex;flex-direction:column;gap:6px;flex:1}
+  .ov-name{font-family:'Fraunces',serif;font-weight:600;font-size:16.5px;line-height:1.2;color:var(--ink)}
+  .ov-meta{font-size:12.5px;color:var(--ink-soft)}
+  .ov-open{align-self:flex-start}
+  .ov-btnrow{margin-top:auto;display:flex;gap:6px;flex-wrap:wrap}
+  .ov-empty{color:var(--ink-soft);font-size:14px;margin:6px 0 0}
+
+  /* ---- topbar / Sprachmenü mit Flaggen ---- */
+  .topbar{display:flex;justify-content:flex-end;margin-bottom:6px}
+  .lang-pick{position:relative;font-size:14px}
+  .flag{
+    display:inline-block;width:22px;height:14px;border-radius:3px;overflow:hidden;
+    border:1px solid var(--line);flex:none;line-height:0;
+  }
+  .flag svg{display:block;width:100%;height:100%}
+  .lang-btn{
+    display:inline-flex;align-items:center;gap:8px;
+    font-family:'Inter',sans-serif;font-size:14px;color:var(--ink);
+    background:#fff;border:1px solid var(--line-strong);border-radius:8px;
+    padding:7px 11px;cursor:pointer;
+    transition:border-color .15s,box-shadow .15s,background .15s;
+  }
+  .lang-btn:hover{border-color:var(--proof);box-shadow:0 2px 8px rgba(0,0,0,.08)}
+  .lang-btn:focus-visible{outline:2px solid var(--proof);outline-offset:1px}
+  .lang-btn .chev{color:var(--ink-soft);font-size:11px;transition:transform .18s}
+  .lang-pick.open .chev{transform:rotate(180deg)}
+  .lang-menu{
+    position:absolute;right:0;top:calc(100% + 6px);z-index:20;margin:0;padding:5px;
+    list-style:none;min-width:160px;
+    background:#fff;border:1px solid var(--line-strong);border-radius:10px;
+    box-shadow:0 8px 24px rgba(0,0,0,.12);
+  }
+  .lang-menu li{
+    display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:7px;
+    cursor:pointer;color:var(--ink);transition:background .12s;
+  }
+  .lang-menu li:hover,.lang-menu li.active{background:var(--proof-soft)}
+  .lang-menu li[aria-selected="true"]{font-weight:600}
+
+  footer{margin-top:30px;font-size:12.5px;color:var(--ink-soft);text-align:center}
+
+  @media(max-width:560px){
+    .conv-grid{grid-template-columns:1fr;gap:10px}
+    .eq{display:none}
+    .col-unit{width:64px}.col-scaled{width:104px}
+    .tbl thead th{font-size:10px}
+  }
+  @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+  /* ---- Druckansicht (PDF) ---- */
+  #printArea{display:none}
+  @media print{
+    body{background:#fff;padding:0}
+    .wrap{display:none}
+    #printArea{display:block;font-family:'Inter',system-ui,sans-serif;color:#1a1a1a;max-width:680px;margin:0 auto;padding:10mm 0}
+    #printArea .p-brand{font-family:'Space Mono',monospace;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#555;margin:0 0 4px}
+    #printArea h1{font-family:'Fraunces',serif;font-weight:600;font-size:28px;margin:0 0 14px}
+    #printArea img{max-width:100%;max-height:90mm;border-radius:8px;margin:0 0 14px;display:block}
+    #printArea h2{font-family:'Fraunces',serif;font-weight:600;font-size:17px;margin:16px 0 8px}
+    #printArea table{width:100%;border-collapse:collapse;font-size:13.5px}
+    #printArea th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:#555;border-bottom:1px solid #999;padding:4px 6px}
+    #printArea td{border-bottom:1px solid #ddd;padding:5px 6px}
+    #printArea td.amt{text-align:right;font-family:'Space Mono',monospace;white-space:nowrap}
+    #printArea ol{margin:6px 0 0;padding-left:20px;font-size:13.5px;line-height:1.6}
+    #printArea ol li{margin-bottom:4px}
+    #printArea .p-foot{margin-top:18px;font-size:10.5px;color:#777}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="topbar">
+    <div class="lang-pick" id="langPick">
+      <button type="button" class="lang-btn" id="langBtn" aria-haspopup="listbox" aria-expanded="false" aria-label="Language / Sprache / Idioma">
+        <span class="flag" id="langBtnFlag"></span>
+        <span id="langBtnLabel">Deutsch</span>
+        <span class="chev" aria-hidden="true">▾</span>
+      </button>
+      <ul class="lang-menu" id="langMenu" role="listbox" hidden></ul>
+    </div>
+  </div>
+
+  <header>
+    <p class="eyebrow" data-i18n="eyebrow">Backstube · Rechner</p>
+    <h1 data-i18n="title">Lisbes Backstube</h1>
+    <p class="lede" data-i18n="lede">Frische in trockene Hefe umrechnen – und ein ganzes Rezept maßstabsgetreu verkleinern, wenn du z.&nbsp;B. weniger Mehl hast.</p>
+  </header>
+
+  <div class="tabs" role="tablist" aria-label="Bereiche">
+    <button class="tab" id="tabBtnList" type="button" role="tab" aria-selected="true" data-i18n="tab_list">Alle Rezepte</button>
+    <button class="tab" id="tabBtnRecipe" type="button" role="tab" aria-selected="false" data-i18n="tab_recipe">Rezept</button>
+    <button class="tab" id="tabBtnConv" type="button" role="tab" aria-selected="false" data-i18n="tab_converter">Hefe &amp; Sauerteig</button>
+  </div>
+
+  <section class="tabpanel" id="panelList">
+    <section class="card" aria-labelledby="t4">
+      <h2 id="t4"><span class="num">★</span> <span data-i18n="ov_title">Alle Rezepte</span></h2>
+      <p class="hint" data-i18n="ov_hint">Alle in dieser Datei gespeicherten Brotrezepte. Klick auf „Öffnen“, um eins in den Rezept-Tab zu laden.</p>
+      <div class="ov-grid" id="ovGrid"></div>
+      <p class="ov-empty" id="ovEmpty" data-i18n="ov_empty" hidden>Noch keine Rezepte gespeichert. Leg im Rezept-Tab los und klick „Speichern".</p>
+    </section>
+  </section>
+
+  <section class="tabpanel" id="panelConv" hidden>
+    <!-- ===== HEFE-UMRECHNER ===== -->
+    <section class="card" aria-labelledby="t1">
+      <h2 id="t1"><span class="num">01</span> <span data-i18n="c1_title">Hefe umrechnen</span></h2>
+      <p class="hint" data-i18n="c1_hint">Faustregel: Frischhefe = 3 × Trockenhefe. Tipp in ein Feld, das andere rechnet mit.</p>
+
+      <div class="conv-grid">
+        <div>
+          <label for="fresh" data-i18n="lbl_fresh">Frischhefe (g)</label>
+          <input type="text" id="fresh" inputmode="decimal" placeholder="21">
+        </div>
+        <span class="eq" aria-hidden="true">≈</span>
+        <div>
+          <label for="dry" data-i18n="lbl_dry">Trockenhefe (g)</label>
+          <input type="text" id="dry" inputmode="decimal" placeholder="7">
+        </div>
+      </div>
+
+      <div class="equiv">
+        <span class="chip" data-i18n-html="chip1">1 Würfel frisch = <b>42 g</b></span>
+        <span class="chip" data-i18n-html="chip2">1 Päckchen trocken = <b>7 g</b></span>
+        <span class="chip" data-i18n-html="chip3">7 g trocken ≈ <b>21 g</b> frisch</span>
+      </div>
+      <p class="flour-note" id="flourNote">Reicht typischerweise für ca. — g Mehl.</p>
+    </section>
+
+    <!-- ===== SAUERTEIG-UMRECHNER ===== -->
+    <section class="card" aria-labelledby="t3">
+      <h2 id="t3"><span class="num">02</span> <span data-i18n="sd_title">Sauerteig umrechnen</span></h2>
+      <p class="hint" data-i18n="sd_hint">Umrechnung über die Mehlmenge. Annahme je 500 g Mehl: 30 g Pulver ≈ 75 g Fertigsauerteig ≈ 100 g eigener Starter. Tipp in ein Feld, der Rest folgt.</p>
+
+      <div class="sd-grid">
+        <div>
+          <label for="sdPowder" data-i18n="lbl_sd_powder">Sauerteigpulver (g)</label>
+          <input type="text" id="sdPowder" inputmode="decimal" placeholder="30">
+        </div>
+        <div>
+          <label for="sdFresh" data-i18n="lbl_sd_fresh">Fertigsauerteig (g)</label>
+          <input type="text" id="sdFresh" inputmode="decimal" placeholder="75">
+        </div>
+        <div>
+          <label for="sdStarter" data-i18n="lbl_sd_starter">Eigener Starter (g)</label>
+          <input type="text" id="sdStarter" inputmode="decimal" placeholder="100">
+        </div>
+      </div>
+      <p class="flour-note" id="sdNote">Entspricht ca. — g Mehl.</p>
+    </section>
+  </section>
+
+  <section class="tabpanel" id="panelRecipe" hidden>
+    <!-- ===== REZEPT-RECHNER ===== -->
+  <section class="card" aria-labelledby="t2">
+    <h2 id="t2"><span class="num">02</span> <span data-i18n="c2_title">Rezept anpassen</span></h2>
+    <p class="hint" data-i18n="c2_hint">Wähle die Leitzutat (meist Mehl) mit dem Punkt aus und trag ein, wie viel du davon nehmen willst. Der Rest wird automatisch angepasst.</p>
+
+    <div class="mgr">
+      <div class="line">
+        <select id="savedList" data-i18n-aria="saved_aria" aria-label="Gespeichertes Rezept">
+          <option value="" data-i18n="saved_placeholder">– gespeichertes Rezept wählen –</option>
+        </select>
+        <button class="btn btn-ghost btn-sm" id="loadRecipe" data-i18n="btn_load">Laden</button>
+        <button class="btn btn-ghost btn-sm" id="delRecipe" data-i18n="btn_delete">Löschen</button>
+      </div>
+      <div class="line">
+        <input type="text" id="recName" data-i18n-ph="recname_ph" placeholder="Name für dieses Rezept">
+        <button class="btn btn-primary btn-sm" id="saveRecipe" data-i18n="btn_save">Speichern</button>
+      </div>
+      <div class="line">
+        <button class="btn btn-ghost btn-sm" id="exportXlsx" data-i18n="btn_export">Als Excel exportieren</button>
+        <button class="btn btn-ghost btn-sm" id="exportJson" data-i18n="btn_export_json">Als JSON exportieren</button>
+        <span class="btn btn-ghost btn-sm filebtn"><span data-i18n="btn_import">Importieren (Excel/JSON)</span>
+          <input type="file" id="importXlsx" accept=".xlsx,.xls,.json" data-i18n-aria="import_aria" aria-label="Datei importieren">
+        </span>
+      </div>
+      <p class="mgr-status" id="mgrStatus"></p>
+    </div>
+
+    <div class="target-row">
+      <div class="field">
+        <label for="target" id="targetLabel">Neue Menge Leitzutat</label>
+        <input type="number" id="target" inputmode="decimal" min="0" step="1">
+      </div>
+      <div class="factor" id="factor">Faktor 1.00</div>
+    </div>
+
+    <table class="tbl">
+      <thead>
+        <tr>
+          <th class="col-ref" data-i18n-title="th_ref" title="Leitzutat">★</th>
+          <th class="col-name" data-i18n="th_name">Zutat</th>
+          <th class="col-amt" data-i18n="th_amount">Menge</th>
+          <th class="col-unit" data-i18n="th_unit">Einheit</th>
+          <th class="col-scaled scaled" data-i18n="th_scaled">Angepasst</th>
+          <th class="col-del"></th>
+        </tr>
+      </thead>
+      <tbody id="rows"></tbody>
+    </table>
+
+    <div class="steps-block">
+      <label for="steps" data-i18n="lbl_steps">Anleitung · Backschritte</label>
+      <textarea id="steps" rows="6" data-i18n-ph="steps_ph" placeholder="1. Mehl, Wasser und Hefe verrühren…&#10;2. 60 Min. ruhen lassen…&#10;3. Dehnen und falten…"></textarea>
+    </div>
+
+    <div class="image-block">
+      <label data-i18n="lbl_image">Bild vom Rezept</label>
+      <div class="image-row">
+        <span class="btn btn-ghost btn-sm filebtn"><span data-i18n="btn_addimg">Bild wählen</span>
+          <input type="file" id="recImgInput" accept="image/*" data-i18n-aria="img_aria" aria-label="Bild wählen">
+        </span>
+        <button class="btn btn-ghost btn-sm" id="recImgRemove" data-i18n="btn_rmimg" hidden>Bild entfernen</button>
+      </div>
+      <div class="image-preview" id="recImgWrap" hidden>
+        <img id="recImg" alt="Rezeptbild">
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="btn btn-add" id="addRow" data-i18n="btn_addrow">+ Zutat</button>
+      <button class="btn btn-ghost" id="printBtn" data-i18n="btn_pdf">Als PDF / Drucken</button>
+      <button class="btn btn-ghost" id="reset" data-i18n="btn_reset">Zurücksetzen</button>
+    </div>
+  </section>
+  </section>
+
+  <footer data-i18n="footer">Umrechnung und Skalierung sind Richtwerte – Teig verzeiht kleine Abweichungen.</footer>
+</div>
+
+<div id="printArea" aria-hidden="true"></div>
+
+<script>
+  /* PWA: Service Worker registrieren (nur wenn gehostet; lokal per file:// ignoriert) */
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", function(){
+      navigator.serviceWorker.register("sw.js").catch(function(){ /* offline/file:// egal */ });
+    });
+  }
+</script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+(function(){
+  "use strict";
+  var RATIO = 3; // frisch = 3 × trocken
+
+  /* =================== ÜBERSETZUNGEN =================== */
+  var I18N = {
+    de:{
+      eyebrow:"Backstube · Rechner", title:"Lisbes Backstube",
+      lede:"Frische in trockene Hefe umrechnen – und ein ganzes Rezept maßstabsgetreu verkleinern, wenn du z. B. weniger Mehl hast.",
+      c1_title:"Hefe umrechnen",
+      c1_hint:"Faustregel: Frischhefe = 3 × Trockenhefe. Tipp in ein Feld, das andere rechnet mit.",
+      lbl_fresh:"Frischhefe (g)", lbl_dry:"Trockenhefe (g)", swap:"Felder tauschen",
+      tab_recipe:"Rezept", tab_converter:"Hefe & Sauerteig", tab_list:"Alle Rezepte",
+      ov_title:"Alle Rezepte",
+      ov_hint:"Alle in dieser Datei gespeicherten Brotrezepte. Klick auf „Öffnen“, um eins in den Rezept-Tab zu laden.",
+      ov_empty:"Noch keine Rezepte gespeichert. Leg im Rezept-Tab los und klick „Speichern“.",
+      ov_open:"Öffnen", ov_meta:"{i} Zutaten · {s} Schritte", ov_pdf:"PDF",
+      btn_pdf:"Als PDF / Drucken", p_ingredients:"Zutaten", p_instructions:"Anleitung",
+      p_foot:"Erstellt mit Lisbes Backstube",
+      btn_export_json:"Als JSON exportieren",
+      st_exported_json:"Exportiert: {n} Rezept(e) als JSON.",
+      st_exported_json_dl:"Exportiert: {n} Rezept(e) als JSON – im Download-Ordner.",
+      st_badjson:"JSON-Datei nicht lesbar oder kein Rezeptformat.",
+      sd_title:"Sauerteig umrechnen",
+      sd_hint:"Umrechnung über die Mehlmenge. Annahme je 500 g Mehl: 30 g Pulver ≈ 75 g Fertigsauerteig ≈ 100 g eigener Starter. Tipp in ein Feld, der Rest folgt.",
+      lbl_sd_powder:"Sauerteigpulver (g)", lbl_sd_fresh:"Fertigsauerteig (g)", lbl_sd_starter:"Eigener Starter (g)",
+      sd_flour_empty:"Entspricht ca. — g Mehl.", sd_flour_for:"Entspricht ca. {x} g Mehl.",
+      chip1:"1 Würfel frisch = <b>42 g</b>", chip2:"1 Päckchen trocken = <b>7 g</b>", chip3:"7 g trocken ≈ <b>21 g</b> frisch",
+      flour_empty:"Reicht typischerweise für ca. — g Mehl.",
+      flour_for:"Reicht typischerweise für ca. {x} g Mehl.",
+      c2_title:"Rezept anpassen",
+      c2_hint:"Wähle die Leitzutat (meist Mehl) mit dem Punkt aus und trag ein, wie viel du davon nehmen willst. Der Rest wird automatisch angepasst.",
+      saved_placeholder:"– gespeichertes Rezept wählen –", saved_aria:"Gespeichertes Rezept",
+      btn_load:"Laden", btn_delete:"Löschen", recname_ph:"Name für dieses Rezept", btn_save:"Speichern",
+      btn_export:"Als Excel exportieren", btn_import:"Importieren (Excel/JSON)", import_aria:"Datei importieren",
+      target_base:"Neue Menge Leitzutat", target_named:"Neue Menge: {name}{unit}", factor:"Faktor {x}",
+      th_ref:"Leitzutat", th_name:"Zutat", th_amount:"Menge", th_unit:"Einheit", th_scaled:"Angepasst",
+      aria_setlead:"Als Leitzutat wählen", remove_ingredient:"Zutat entfernen",
+      lbl_steps:"Anleitung · Backschritte",
+      lbl_image:"Bild vom Rezept", btn_addimg:"Bild wählen", btn_rmimg:"Bild entfernen", img_aria:"Bild wählen",
+      st_img_toobig:"Bild zu groß zum Speichern – bitte ein kleineres Bild wählen.",
+      xl_image:"Bild (Base64)",
+      steps_ph:"1. Mehl, Wasser und Hefe verrühren…\n2. 60 Min. ruhen lassen…\n3. Dehnen und falten…",
+      btn_addrow:"+ Zutat", btn_reset:"Zurücksetzen",
+      footer:"Umrechnung und Skalierung sind Richtwerte – Teig verzeiht kleine Abweichungen.",
+      st_need_name:"Bitte zuerst einen Namen eingeben.", st_updated:"Aktualisiert: {n}", st_saved:"Gespeichert: {n}",
+      st_pick:"Bitte ein Rezept aus der Liste wählen.", st_notfound:"Rezept nicht gefunden.",
+      st_loaded:"Geladen: {n}", st_deleted:"Gelöscht: {n}",
+      st_noxlsx:"Excel-Bibliothek nicht geladen (Internet?).",
+      st_exported:"Exportiert: {n} Rezept(e) + Inhaltsverzeichnis.",
+      st_exported_dl:"Exportiert: {n} Rezept(e) – liegt im Download-Ordner.",
+      st_nosheets:"Keine gültigen Rezeptblätter gefunden.",
+      st_imported:"Importiert: {n} Rezept(e). Erstes geladen.",
+      st_readfail:"Datei konnte nicht gelesen werden.",
+      def_water:"Wasser", def_salt:"Salz", def_yeast:"Trockenhefe", def_sugar:"Zucker", def_recname:"Mein Rezept",
+      xl_contents_sheet:"Inhalt", xl_contents_title:"Inhaltsverzeichnis", xl_recipe:"Rezept", xl_ingredients:"Zutaten",
+      xl_zutat:"Zutat", xl_menge:"Menge", xl_einheit:"Einheit", xl_leit:"Leitzutat",
+      xl_instructions:"Anleitung", xl_back:"↑ Inhalt", xl_back_tip:"Zurück zum Inhalt", xl_to:"Zu {n}"
+    },
+    en:{
+      eyebrow:"Bakery · Calculator", title:"Lisbes Backstube",
+      lede:"Convert fresh yeast to dry — and scale a whole recipe proportionally when you have, say, less flour.",
+      c1_title:"Convert yeast",
+      c1_hint:"Rule of thumb: fresh yeast = 3 × dry yeast. Type in one field, the other follows.",
+      lbl_fresh:"Fresh yeast (g)", lbl_dry:"Dry yeast (g)", swap:"Swap fields",
+      tab_recipe:"Recipe", tab_converter:"Yeast & sourdough", tab_list:"All recipes",
+      ov_title:"All recipes",
+      ov_hint:"All bread recipes stored in this file. Click \"Open\" to load one into the Recipe tab.",
+      ov_empty:"No recipes saved yet. Start in the Recipe tab and click \"Save\".",
+      ov_open:"Open", ov_meta:"{i} ingredients · {s} steps", ov_pdf:"PDF",
+      btn_pdf:"PDF / Print", p_ingredients:"Ingredients", p_instructions:"Instructions",
+      p_foot:"Created with Lisbes Backstube",
+      btn_export_json:"Export as JSON",
+      st_exported_json:"Exported: {n} recipe(s) as JSON.",
+      st_exported_json_dl:"Exported: {n} recipe(s) as JSON — in your Downloads folder.",
+      st_badjson:"JSON file unreadable or not a recipe format.",
+      sd_title:"Convert sourdough",
+      sd_hint:"Converted via flour amount. Assumption per 500 g flour: 30 g powder ≈ 75 g ready sourdough ≈ 100 g own starter. Type in one field, the rest follows.",
+      lbl_sd_powder:"Sourdough powder (g)", lbl_sd_fresh:"Ready sourdough (g)", lbl_sd_starter:"Own starter (g)",
+      sd_flour_empty:"Equals approx. — g of flour.", sd_flour_for:"Equals approx. {x} g of flour.",
+      chip1:"1 cube fresh = <b>42 g</b>", chip2:"1 packet dry = <b>7 g</b>", chip3:"7 g dry ≈ <b>21 g</b> fresh",
+      flour_empty:"Typically enough for approx. — g of flour.",
+      flour_for:"Typically enough for approx. {x} g of flour.",
+      c2_title:"Scale recipe",
+      c2_hint:"Mark the lead ingredient (usually flour) with the dot and enter how much of it you want. The rest adjusts automatically.",
+      saved_placeholder:"– choose a saved recipe –", saved_aria:"Saved recipe",
+      btn_load:"Load", btn_delete:"Delete", recname_ph:"Name for this recipe", btn_save:"Save",
+      btn_export:"Export to Excel", btn_import:"Import (Excel/JSON)", import_aria:"Import file",
+      target_base:"New amount of lead ingredient", target_named:"New amount: {name}{unit}", factor:"Factor {x}",
+      th_ref:"Lead ingredient", th_name:"Ingredient", th_amount:"Amount", th_unit:"Unit", th_scaled:"Scaled",
+      aria_setlead:"Set as lead ingredient", remove_ingredient:"Remove ingredient",
+      lbl_steps:"Instructions · Baking steps",
+      lbl_image:"Recipe photo", btn_addimg:"Choose image", btn_rmimg:"Remove image", img_aria:"Choose image",
+      st_img_toobig:"Image too large to store — please choose a smaller one.",
+      xl_image:"Image (Base64)",
+      steps_ph:"1. Mix flour, water and yeast…\n2. Rest for 60 min…\n3. Stretch and fold…",
+      btn_addrow:"+ Ingredient", btn_reset:"Reset",
+      footer:"Conversions and scaling are guideline values — dough forgives small deviations.",
+      st_need_name:"Please enter a name first.", st_updated:"Updated: {n}", st_saved:"Saved: {n}",
+      st_pick:"Please pick a recipe from the list.", st_notfound:"Recipe not found.",
+      st_loaded:"Loaded: {n}", st_deleted:"Deleted: {n}",
+      st_noxlsx:"Excel library not loaded (internet?).",
+      st_exported:"Exported: {n} recipe(s) + contents page.",
+      st_exported_dl:"Exported: {n} recipe(s) — saved to your Downloads folder.",
+      st_nosheets:"No valid recipe sheets found.",
+      st_imported:"Imported: {n} recipe(s). First one loaded.",
+      st_readfail:"Could not read the file.",
+      def_water:"Water", def_salt:"Salt", def_yeast:"Dry yeast", def_sugar:"Sugar", def_recname:"My recipe",
+      xl_contents_sheet:"Contents", xl_contents_title:"Contents", xl_recipe:"Recipe", xl_ingredients:"Ingredients",
+      xl_zutat:"Ingredient", xl_menge:"Amount", xl_einheit:"Unit", xl_leit:"Lead",
+      xl_instructions:"Instructions", xl_back:"↑ Contents", xl_back_tip:"Back to contents", xl_to:"To {n}"
+    },
+    es:{
+      eyebrow:"Panadería · Calculadora", title:"Lisbes Backstube",
+      lede:"Convierte levadura fresca en seca y reduce una receta entera de forma proporcional cuando, por ejemplo, tienes menos harina.",
+      c1_title:"Convertir levadura",
+      c1_hint:"Regla general: levadura fresca = 3 × levadura seca. Escribe en un campo y el otro se calcula.",
+      lbl_fresh:"Levadura fresca (g)", lbl_dry:"Levadura seca (g)", swap:"Intercambiar campos",
+      tab_recipe:"Receta", tab_converter:"Levadura y masa madre", tab_list:"Todas las recetas",
+      ov_title:"Todas las recetas",
+      ov_hint:"Todas las recetas de pan guardadas en este archivo. Pulsa «Abrir» para cargar una en la pestaña Receta.",
+      ov_empty:"Aún no hay recetas guardadas. Empieza en la pestaña Receta y pulsa «Guardar».",
+      ov_open:"Abrir", ov_meta:"{i} ingredientes · {s} pasos", ov_pdf:"PDF",
+      btn_pdf:"PDF / Imprimir", p_ingredients:"Ingredientes", p_instructions:"Instrucciones",
+      p_foot:"Creado con Lisbes Backstube",
+      btn_export_json:"Exportar como JSON",
+      st_exported_json:"Exportadas: {n} receta(s) como JSON.",
+      st_exported_json_dl:"Exportadas: {n} receta(s) como JSON — en Descargas.",
+      st_badjson:"Archivo JSON ilegible o sin formato de receta.",
+      sd_title:"Convertir masa madre",
+      sd_hint:"Conversión a través de la harina. Supuesto por 500 g de harina: 30 g en polvo ≈ 75 g masa madre lista ≈ 100 g masa madre propia. Escribe en un campo y el resto se calcula.",
+      lbl_sd_powder:"Masa madre en polvo (g)", lbl_sd_fresh:"Masa madre lista (g)", lbl_sd_starter:"Masa madre propia (g)",
+      sd_flour_empty:"Equivale a aprox. — g de harina.", sd_flour_for:"Equivale a aprox. {x} g de harina.",
+      chip1:"1 cubo fresca = <b>42 g</b>", chip2:"1 sobre seca = <b>7 g</b>", chip3:"7 g seca ≈ <b>21 g</b> fresca",
+      flour_empty:"Suele alcanzar para aprox. — g de harina.",
+      flour_for:"Suele alcanzar para aprox. {x} g de harina.",
+      c2_title:"Ajustar receta",
+      c2_hint:"Marca el ingrediente guía (normalmente harina) con el punto e indica cuánto quieres usar. El resto se ajusta automáticamente.",
+      saved_placeholder:"– elige una receta guardada –", saved_aria:"Receta guardada",
+      btn_load:"Cargar", btn_delete:"Eliminar", recname_ph:"Nombre de esta receta", btn_save:"Guardar",
+      btn_export:"Exportar a Excel", btn_import:"Importar (Excel/JSON)", import_aria:"Importar archivo",
+      target_base:"Nueva cantidad del ingrediente guía", target_named:"Nueva cantidad: {name}{unit}", factor:"Factor {x}",
+      th_ref:"Ingrediente guía", th_name:"Ingrediente", th_amount:"Cantidad", th_unit:"Unidad", th_scaled:"Ajustado",
+      aria_setlead:"Marcar como ingrediente guía", remove_ingredient:"Quitar ingrediente",
+      lbl_steps:"Instrucciones · Pasos de horneado",
+      lbl_image:"Foto de la receta", btn_addimg:"Elegir imagen", btn_rmimg:"Quitar imagen", img_aria:"Elegir imagen",
+      st_img_toobig:"Imagen demasiado grande para guardar — elige una más pequeña.",
+      xl_image:"Imagen (Base64)",
+      steps_ph:"1. Mezcla harina, agua y levadura…\n2. Deja reposar 60 min…\n3. Estira y pliega…",
+      btn_addrow:"+ Ingrediente", btn_reset:"Restablecer",
+      footer:"Las conversiones y el escalado son valores orientativos: la masa perdona pequeñas variaciones.",
+      st_need_name:"Introduce primero un nombre.", st_updated:"Actualizada: {n}", st_saved:"Guardada: {n}",
+      st_pick:"Elige una receta de la lista.", st_notfound:"Receta no encontrada.",
+      st_loaded:"Cargada: {n}", st_deleted:"Eliminada: {n}",
+      st_noxlsx:"Biblioteca de Excel no cargada (¿internet?).",
+      st_exported:"Exportadas: {n} receta(s) + índice.",
+      st_exported_dl:"Exportadas: {n} receta(s) — en tu carpeta de Descargas.",
+      st_nosheets:"No se encontraron hojas de receta válidas.",
+      st_imported:"Importadas: {n} receta(s). Se cargó la primera.",
+      st_readfail:"No se pudo leer el archivo.",
+      def_water:"Agua", def_salt:"Sal", def_yeast:"Levadura seca", def_sugar:"Azúcar", def_recname:"Mi receta",
+      xl_contents_sheet:"Índice", xl_contents_title:"Índice", xl_recipe:"Receta", xl_ingredients:"Ingredientes",
+      xl_zutat:"Ingrediente", xl_menge:"Cantidad", xl_einheit:"Unidad", xl_leit:"Guía",
+      xl_instructions:"Instrucciones", xl_back:"↑ Índice", xl_back_tip:"Volver al índice", xl_to:"A {n}"
+    }
+  };
+  var LANG_KEY = "hefe_lang";
+  var lang = (function(){ try{ var l=localStorage.getItem(LANG_KEY); if(I18N[l]) return l; }catch(e){} return "de"; })();
+  function t(key, params){
+    var s = (I18N[lang] && I18N[lang][key] != null) ? I18N[lang][key] : (I18N.de[key] != null ? I18N.de[key] : key);
+    if(params){ Object.keys(params).forEach(function(k){ s = s.replace("{"+k+"}", params[k]); }); }
+    return s;
+  }
+
+  /* ---------- Zahlen hübsch formatieren ---------- */
+  function fmt(v){
+    if(!isFinite(v)) return "–";
+    if(v === 0) return "0";
+    var r;
+    if(v >= 100) r = Math.round(v);
+    else if(v >= 10) r = Math.round(v*10)/10;
+    else if(v >= 1) r = Math.round(v*10)/10;
+    else r = Math.round(v*100)/100;
+    return String(r).replace(".", ",");
+  }
+  function parse(el){
+    var n = parseFloat(String(el.value).replace(",", "."));
+    return isNaN(n) ? null : n;
+  }
+
+  /* ================= HEFE-UMRECHNER ================= */
+  var fresh = document.getElementById("fresh");
+  var dry   = document.getElementById("dry");
+  var flourNote = document.getElementById("flourNote");
+
+  function updateFlourNote(dryGrams){
+    if(dryGrams == null || dryGrams <= 0){
+      flourNote.textContent = t("flour_empty");
+      return;
+    }
+    var flour = dryGrams / 7 * 500; // 7 g Trockenhefe ≈ 500 g Mehl
+    flourNote.textContent = t("flour_for", {x: fmt(flour)});
+  }
+  function fromFresh(){
+    var f = parse(fresh);
+    if(f == null){ dry.value = ""; updateFlourNote(null); return; }
+    var d = f / RATIO;
+    dry.value = fmt(d);
+    updateFlourNote(d);
+  }
+  function fromDry(){
+    var d = parse(dry);
+    if(d == null){ fresh.value = ""; updateFlourNote(null); return; }
+    fresh.value = fmt(d * RATIO);
+    updateFlourNote(d);
+  }
+  fresh.addEventListener("input", fromFresh);
+  dry.addEventListener("input", fromDry);
+
+  // Startwert
+  dry.value = "7"; fromDry();
+
+  /* ================= SAUERTEIG-UMRECHNER ================= */
+  // Dosierung je Gramm Mehl (je 500 g Mehl: 30 g Pulver / 75 g Fertig / 100 g Starter)
+  var SD_DOSE = { powder:0.06, fresh:0.15, starter:0.20 };
+  var sdEls = {
+    powder:  document.getElementById("sdPowder"),
+    fresh:   document.getElementById("sdFresh"),
+    starter: document.getElementById("sdStarter")
+  };
+  var sdNote = document.getElementById("sdNote");
+  var sdLastSrc = "powder";
+  function sdRefreshNote(){
+    var src = sdEls[sdLastSrc];
+    var v = parse(src);
+    if(v == null || v <= 0){ sdNote.textContent = t("sd_flour_empty"); return; }
+    sdNote.textContent = t("sd_flour_for", {x: fmt(v / SD_DOSE[sdLastSrc])});
+  }
+  function sdCompute(srcKey){
+    sdLastSrc = srcKey;
+    var v = parse(sdEls[srcKey]);
+    if(v == null){
+      Object.keys(sdEls).forEach(function(k){ if(k !== srcKey) sdEls[k].value = ""; });
+      sdNote.textContent = t("sd_flour_empty");
+      return;
+    }
+    var flour = v / SD_DOSE[srcKey];
+    Object.keys(sdEls).forEach(function(k){ if(k !== srcKey) sdEls[k].value = fmt(flour * SD_DOSE[k]); });
+    sdNote.textContent = t("sd_flour_for", {x: fmt(flour)});
+  }
+  Object.keys(sdEls).forEach(function(k){
+    sdEls[k].addEventListener("input", function(){ sdCompute(k); });
+  });
+  // Startwert: 30 g Pulver
+  sdEls.powder.value = "30"; sdCompute("powder");
+
+  /* ================= TABS ================= */
+  var panels = {
+    recipe:    document.getElementById("panelRecipe"),
+    list:      document.getElementById("panelList"),
+    converter: document.getElementById("panelConv")
+  };
+  var tabBtns = {
+    recipe:    document.getElementById("tabBtnRecipe"),
+    list:      document.getElementById("tabBtnList"),
+    converter: document.getElementById("tabBtnConv")
+  };
+  function showTab(which){
+    Object.keys(panels).forEach(function(k){
+      panels[k].hidden = (k !== which);
+      tabBtns[k].setAttribute("aria-selected", k === which ? "true" : "false");
+    });
+    if(which === "list") buildOverview();
+  }
+  Object.keys(tabBtns).forEach(function(k){
+    tabBtns[k].addEventListener("click", function(){ showTab(k); });
+  });
+
+  /* ================= REZEPT-RECHNER ================= */
+  function defaultsFor(){
+    return [
+      {name:"Dinkelmehl 1030",    amount:500, unit:"g",  ref:true},
+      {name:"Roggenvollkorn 997", amount:250, unit:"g",  ref:false},
+      {name:t("def_water"),       amount:375, unit:"ml", ref:false},
+      {name:t("def_salt"),        amount:12,  unit:"g",  ref:false},
+      {name:t("def_yeast"),       amount:7,   unit:"g",  ref:false},
+      {name:t("def_sugar"),       amount:5,   unit:"g",  ref:false}
+    ];
+  }
+  var STORE_KEY = "hefe_rezept_v2";
+  var SAVED_KEY = "hefe_rezepte_saved_v1";
+  var DEFAULT_STEPS = "";
+  var rows = [];
+  var uid = 0;
+
+  var tbody  = document.getElementById("rows");
+  var target = document.getElementById("target");
+  var factorEl = document.getElementById("factor");
+  var targetLabel = document.getElementById("targetLabel");
+  var stepsEl = document.getElementById("steps");
+  var recImgInput = document.getElementById("recImgInput");
+  var recImgRemove = document.getElementById("recImgRemove");
+  var recImgWrap = document.getElementById("recImgWrap");
+  var recImg = document.getElementById("recImg");
+  var recImage = "";   // aktuelles Bild als Data-URL
+
+  function setImagePreview(){
+    if(recImage){ recImg.src = recImage; recImgWrap.hidden = false; recImgRemove.hidden = false; }
+    else { recImg.removeAttribute("src"); recImgWrap.hidden = true; recImgRemove.hidden = true; }
+  }
+  // Bild auf max. 700 px verkleinern und als JPEG komprimieren
+  function compressImage(file, cb){
+    var reader = new FileReader();
+    reader.onload = function(e){
+      var img = new Image();
+      img.onload = function(){
+        var max = 700, w = img.width, h = img.height;
+        if(w > h && w > max){ h = Math.round(h * max / w); w = max; }
+        else if(h >= w && h > max){ w = Math.round(w * max / h); h = max; }
+        var cv = document.createElement("canvas"); cv.width = w; cv.height = h;
+        cv.getContext("2d").drawImage(img, 0, 0, w, h);
+        try{ cb(cv.toDataURL("image/jpeg", 0.7)); }
+        catch(err){ cb(e.target.result); } // Fallback: Originaldaten
+      };
+      img.onerror = function(){ cb(""); };
+      img.src = e.target.result;
+    };
+    reader.onerror = function(){ cb(""); };
+    reader.readAsDataURL(file);
+  }
+  recImgInput.addEventListener("change", function(ev){
+    var file = ev.target.files && ev.target.files[0];
+    ev.target.value = "";
+    if(!file) return;
+    compressImage(file, function(dataUrl){
+      if(!dataUrl){ status(t("st_readfail"), true); return; }
+      recImage = dataUrl; setImagePreview(); save();
+    });
+  });
+  recImgRemove.addEventListener("click", function(){
+    recImage = ""; setImagePreview(); save();
+  });
+
+  // Rezept einheitlich als {ingredients:[…], steps:"…", image:"…"} darstellen (alte Arrays mitlesen)
+  function normalizeRecipe(v){
+    if(Array.isArray(v)) return {ingredients:v, steps:"", image:""};
+    if(v && typeof v === "object") return {ingredients:v.ingredients||[], steps:v.steps||"", image:v.image||""};
+    return {ingredients:[], steps:"", image:""};
+  }
+
+  function load(){
+    try{
+      var raw = localStorage.getItem(STORE_KEY);
+      if(raw){
+        var d = JSON.parse(raw);
+        if(Array.isArray(d) && d.length) return {ingredients:d, steps:"", image:""};
+        if(d && d.ingredients && d.ingredients.length) return normalizeRecipe(d);
+      }
+    }catch(e){}
+    return {ingredients: defaultsFor(), steps: DEFAULT_STEPS, image:""};
+  }
+  function save(){
+    try{ localStorage.setItem(STORE_KEY, JSON.stringify({
+      ingredients: rows.map(function(r){return {name:r.name,amount:r.amount,unit:r.unit,ref:r.ref};}),
+      steps: stepsEl.value,
+      image: recImage
+    })); }catch(e){}
+  }
+
+  function refRow(){ return rows.find(function(r){return r.ref;}) || rows[0]; }
+
+  function currentFactor(){
+    var ref = refRow();
+    if(!ref) return 1;
+    var t = parse(target);
+    if(t == null || !ref.amount) return 1;
+    return t / ref.amount;
+  }
+
+  function recompute(){
+    var f = currentFactor();
+    factorEl.textContent = t("factor", {x: (isFinite(f)?f.toFixed(2):"1.00").replace(".",",")});
+    rows.forEach(function(r){
+      var amt = parse(r.amtEl);
+      var scaled = (amt == null) ? null : amt * f;
+      r.scaledEl.textContent = (scaled==null)?"–":fmt(scaled);
+    });
+  }
+
+  function syncTargetToRef(){
+    var ref = refRow();
+    if(ref){
+      targetLabel.textContent = t("target_named", {
+        name: (ref.name || t("th_ref")),
+        unit: (ref.unit ? " ("+ref.unit+")" : "")
+      });
+      target.value = ref.amount;
+    }
+    recompute();
+  }
+
+  function makeRow(data){
+    var r = {id:++uid, name:data.name, amount:data.amount, unit:data.unit, ref:!!data.ref};
+    var tr = document.createElement("tr");
+
+    // Leitzutat-Radio
+    var tdRef = document.createElement("td"); tdRef.className="col-ref";
+    var radio = document.createElement("input");
+    radio.type="radio"; radio.name="refRow"; radio.checked=r.ref;
+    radio.setAttribute("aria-label", t("aria_setlead"));
+    radio.addEventListener("change", function(){
+      rows.forEach(function(x){x.ref=false;});
+      r.ref=true; syncTargetToRef(); save();
+    });
+    tdRef.appendChild(radio);
+
+    // Name
+    var tdName=document.createElement("td"); tdName.className="col-name";
+    var name=document.createElement("input"); name.type="text"; name.value=r.name;
+    name.addEventListener("input", function(){
+      r.name=name.value; if(r.ref) syncTargetToRef(); save();
+    });
+    tdName.appendChild(name);
+
+    // Menge
+    var tdAmt=document.createElement("td"); tdAmt.className="col-amt";
+    var amt=document.createElement("input"); amt.type="number"; amt.inputMode="decimal";
+    amt.min="0"; amt.step="any"; amt.value=r.amount;
+    amt.addEventListener("input", function(){
+      r.amount=parse(amt); if(r.ref) target.value=r.amount; recompute(); save();
+    });
+    tdAmt.appendChild(amt); r.amtEl=amt;
+
+    // Einheit
+    var tdUnit=document.createElement("td"); tdUnit.className="col-unit";
+    var unit=document.createElement("input"); unit.type="text"; unit.value=r.unit;
+    unit.addEventListener("input", function(){ r.unit=unit.value; if(r.ref) syncTargetToRef(); save(); });
+    tdUnit.appendChild(unit); r.unitEl=unit;
+
+    // Angepasst
+    var tdScaled=document.createElement("td"); tdScaled.className="col-scaled";
+    var pill=document.createElement("span"); pill.className="scaled-pill";
+    var sv=document.createElement("span"); sv.className="scaled-val"; sv.textContent="–";
+    var su=document.createElement("span"); su.className="scaled-unit";
+    function setUnitLabel(){ su.textContent = r.unit ? r.unit : ""; }
+    setUnitLabel();
+    unit.addEventListener("input", setUnitLabel);
+    pill.appendChild(sv); pill.appendChild(su);
+    tdScaled.appendChild(pill); r.scaledEl=sv;
+
+    // Löschen
+    var tdDel=document.createElement("td"); tdDel.className="col-del";
+    var del=document.createElement("button"); del.className="icon-btn"; del.innerHTML="×";
+    del.title = t("remove_ingredient"); del.setAttribute("aria-label", t("remove_ingredient"));
+    del.addEventListener("click", function(){
+      var i=rows.indexOf(r); if(i>-1) rows.splice(i,1);
+      tr.remove();
+      if(r.ref && rows.length){ rows[0].ref=true; render(); }
+      syncTargetToRef(); save();
+    });
+    tdDel.appendChild(del);
+
+    tr.appendChild(tdRef); tr.appendChild(tdName); tr.appendChild(tdAmt);
+    tr.appendChild(tdUnit); tr.appendChild(tdScaled); tr.appendChild(tdDel);
+    return {model:r, el:tr};
+  }
+
+  function render(){
+    tbody.innerHTML="";
+    var rebuilt=[];
+    rows.forEach(function(d){
+      var made=makeRow(d);
+      rebuilt.push(made.model);
+      tbody.appendChild(made.el);
+    });
+    rows=rebuilt;
+    if(!rows.some(function(r){return r.ref;}) && rows.length) rows[0].ref=true;
+    syncTargetToRef();
+  }
+
+  document.getElementById("addRow").addEventListener("click", function(){
+    rows.push({name:"", amount:0, unit:"g", ref:false});
+    render(); save();
+  });
+  document.getElementById("reset").addEventListener("click", function(){
+    rows = defaultsFor();
+    stepsEl.value = DEFAULT_STEPS;
+    recImage = ""; setImagePreview();
+    render(); save();
+  });
+  target.addEventListener("input", recompute);
+  stepsEl.addEventListener("input", save);
+
+  /* ============ REZEPTVERWALTUNG + EXCEL ============ */
+  var savedList = document.getElementById("savedList");
+  var recName   = document.getElementById("recName");
+  var mgrStatus = document.getElementById("mgrStatus");
+
+  function status(msg, warn){
+    mgrStatus.textContent = msg || "";
+    mgrStatus.className = "mgr-status" + (warn ? " warn" : "");
+  }
+  function getSaved(){
+    try{
+      var raw = localStorage.getItem(SAVED_KEY);
+      if(raw){
+        var obj = JSON.parse(raw) || {};
+        Object.keys(obj).forEach(function(k){ obj[k] = normalizeRecipe(obj[k]); });
+        return obj;
+      }
+    }catch(e){}
+    return {};
+  }
+  function setSaved(obj){
+    try{ localStorage.setItem(SAVED_KEY, JSON.stringify(obj)); return true; }catch(e){ return false; }
+  }
+  function snapshot(){
+    return {
+      ingredients: rows.map(function(r){
+        return {name:r.name, amount:parse(r.amtEl), unit:r.unit, ref:!!r.ref};
+      }),
+      steps: stepsEl.value,
+      image: recImage
+    };
+  }
+  function refreshSavedList(selectName){
+    var saved = getSaved();
+    var names = Object.keys(saved).sort(function(a,b){return a.localeCompare(b,"de");});
+    savedList.innerHTML = '<option value="">' + t("saved_placeholder") + '</option>';
+    names.forEach(function(n){
+      var o = document.createElement("option");
+      o.value = n; o.textContent = n;
+      if(n === selectName) o.selected = true;
+      savedList.appendChild(o);
+    });
+  }
+  function applyRecipe(rec){
+    var r = normalizeRecipe(rec);
+    rows = JSON.parse(JSON.stringify(r.ingredients));
+    if(!rows.some(function(x){return x.ref;}) && rows.length) rows[0].ref = true;
+    stepsEl.value = r.steps || "";
+    recImage = r.image || "";
+    setImagePreview();
+    render(); save();
+  }
+
+  /* ---- Druckansicht (PDF über Browser-Druckdialog) ---- */
+  var printArea = document.getElementById("printArea");
+  function esc(s){
+    return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  }
+  function printRecipe(name, rec){
+    var r = normalizeRecipe(rec);
+    var h = '<p class="p-brand">' + esc(t("title")) + '</p>';
+    h += '<h1>' + esc(name || t("def_recname")) + '</h1>';
+    if(r.image) h += '<img src="' + r.image + '" alt="">';
+    h += '<h2>' + esc(t("p_ingredients")) + '</h2><table><thead><tr>';
+    h += '<th>' + esc(t("th_name")) + '</th><th style="text-align:right">' + esc(t("th_amount")) + '</th><th>' + esc(t("th_unit")) + '</th>';
+    h += '</tr></thead><tbody>';
+    r.ingredients.forEach(function(z){
+      var amount = (z.amount==null || isNaN(z.amount)) ? "" : String(z.amount).replace(".", ",");
+      h += '<tr><td>' + esc(z.name) + (z.ref ? ' ★' : '') + '</td><td class="amt">' + esc(amount) + '</td><td>' + esc(z.unit) + '</td></tr>';
+    });
+    h += '</tbody></table>';
+    var lines = String(r.steps||"").replace(/\r/g,"").split("\n").filter(function(s){return s.trim()!=="";});
+    if(lines.length){
+      h += '<h2>' + esc(t("p_instructions")) + '</h2><ol>';
+      lines.forEach(function(ln){ h += '<li>' + esc(ln.replace(/^\s*\d+[\.\)]\s*/, "")) + '</li>'; });
+      h += '</ol>';
+    }
+    h += '<p class="p-foot">' + esc(t("p_foot")) + '</p>';
+    printArea.innerHTML = h;
+    // Titel kurzzeitig auf Rezeptname setzen -> Browser schlägt ihn als PDF-Dateinamen vor
+    var oldTitle = document.title;
+    document.title = name || oldTitle;
+    window.print();
+    document.title = oldTitle;
+  }
+  document.getElementById("printBtn").addEventListener("click", function(){
+    printRecipe((recName.value || savedList.value || "").trim(), snapshot());
+  });
+
+  /* ---- Übersicht aller gespeicherten Rezepte ---- */
+  var ovGrid = document.getElementById("ovGrid");
+  var ovEmpty = document.getElementById("ovEmpty");
+  function buildOverview(){
+    var saved = getSaved();
+    var names = Object.keys(saved).sort(function(a,b){return a.localeCompare(b,"de");});
+    ovGrid.innerHTML = "";
+    ovEmpty.hidden = names.length > 0;
+    names.forEach(function(n){
+      var r = normalizeRecipe(saved[n]);
+      var card = document.createElement("div"); card.className = "ov-card";
+
+      var thumb = document.createElement("div"); thumb.className = "ov-thumb";
+      if(r.image){
+        var im = document.createElement("img"); im.src = r.image; im.alt = n;
+        thumb.appendChild(im);
+      } else {
+        thumb.textContent = "🍞";
+      }
+      card.appendChild(thumb);
+
+      var body = document.createElement("div"); body.className = "ov-body";
+      var nm = document.createElement("div"); nm.className = "ov-name"; nm.textContent = n;
+      var stepCount = String(r.steps||"").split("\n").filter(function(s){return s.trim()!=="";}).length;
+      var meta = document.createElement("div"); meta.className = "ov-meta";
+      meta.textContent = t("ov_meta", {i: r.ingredients.length, s: stepCount});
+      var open = document.createElement("button"); open.className = "btn btn-ghost btn-sm ov-open";
+      open.textContent = t("ov_open");
+      open.addEventListener("click", function(){
+        applyRecipe(saved[n]);
+        recName.value = n;
+        refreshSavedList(n);
+        showTab("recipe");
+        status(t("st_loaded", {n:n}));
+      });
+      var pdf = document.createElement("button"); pdf.className = "btn btn-ghost btn-sm";
+      pdf.textContent = t("ov_pdf");
+      pdf.addEventListener("click", function(){ printRecipe(n, saved[n]); });
+      var btnRow = document.createElement("div"); btnRow.className = "ov-btnrow";
+      btnRow.appendChild(open); btnRow.appendChild(pdf);
+      body.appendChild(nm); body.appendChild(meta); body.appendChild(btnRow);
+      card.appendChild(body);
+      ovGrid.appendChild(card);
+    });
+  }
+
+  document.getElementById("saveRecipe").addEventListener("click", function(){
+    var name = (recName.value || savedList.value || "").trim();
+    if(!name){ status(t("st_need_name"), true); recName.focus(); return; }
+    var saved = getSaved();
+    var existed = Object.prototype.hasOwnProperty.call(saved, name);
+    saved[name] = snapshot();
+    if(!setSaved(saved)){ status(t("st_img_toobig"), true); return; }
+    refreshSavedList(name);
+    recName.value = name;
+    status(t(existed ? "st_updated" : "st_saved", {n:name}));
+  });
+
+  document.getElementById("loadRecipe").addEventListener("click", function(){
+    var name = savedList.value;
+    if(!name){ status(t("st_pick"), true); return; }
+    var saved = getSaved();
+    if(!saved[name]){ status(t("st_notfound"), true); return; }
+    applyRecipe(saved[name]);
+    recName.value = name;
+    status(t("st_loaded", {n:name}));
+  });
+
+  document.getElementById("delRecipe").addEventListener("click", function(){
+    var name = savedList.value;
+    if(!name){ status(t("st_pick"), true); return; }
+    var saved = getSaved();
+    delete saved[name];
+    setSaved(saved);
+    refreshSavedList("");
+    status(t("st_deleted", {n:name}));
+  });
+
+  /* ---- Excel-Export ---- */
+  function sheetName(name, used){
+    var clean = String(name||"Rezept").replace(/[\\\/\?\*\[\]:]/g," ").trim().slice(0,31) || "Rezept";
+    var base = clean, n = 2;
+    while(used[clean.toLowerCase()]){
+      var suffix = " " + (n++);
+      clean = base.slice(0, 31 - suffix.length) + suffix;
+    }
+    used[clean.toLowerCase()] = true;
+    return clean;
+  }
+  document.getElementById("exportXlsx").addEventListener("click", async function(){
+    if(typeof XLSX === "undefined"){ status(t("st_noxlsx"), true); return; }
+    var saved = getSaved();
+    if(!Object.keys(saved).length){
+      saved = {}; saved[(recName.value || t("def_recname")).trim()] = snapshot();
+    }
+    var names = Object.keys(saved).sort(function(a,b){return a.localeCompare(b,"de");});
+
+    var wb = XLSX.utils.book_new();
+    var used = {};
+    var tocName = sheetName(t("xl_contents_sheet"), used); // Übersichtsblatt zuerst reservieren
+    var plan = names.map(function(rn){
+      return { recipe: rn, sheet: sheetName(rn, used) };
+    });
+
+    // --- Inhaltsverzeichnis ---
+    var toc = [[t("xl_contents_title")], [], [t("xl_recipe"), t("xl_ingredients")]];
+    plan.forEach(function(p){ toc.push([p.recipe, normalizeRecipe(saved[p.recipe]).ingredients.length]); });
+    var wsToc = XLSX.utils.aoa_to_sheet(toc);
+    wsToc["!cols"] = [{wch:30},{wch:10}];
+    plan.forEach(function(p, i){
+      var addr = "A" + (i + 4);
+      var cell = wsToc[addr];
+      if(cell){ cell.l = { Target: "#'" + p.sheet + "'!A1", Tooltip: t("xl_to", {n:p.recipe}) }; }
+    });
+    XLSX.utils.book_append_sheet(wb, wsToc, tocName);
+
+    // --- ein Blatt pro Rezept: Zutaten, dann Anleitung, mit Rücklink ---
+    plan.forEach(function(p){
+      var rec = normalizeRecipe(saved[p.recipe]);
+      var aoa = [[t("xl_zutat"), t("xl_menge"), t("xl_einheit"), t("xl_leit")]];
+      rec.ingredients.forEach(function(z){
+        aoa.push([z.name, z.amount, z.unit, z.ref ? "ja" : ""]);
+      });
+      aoa.push([]);
+      aoa.push([t("xl_instructions")]);
+      var lines = String(rec.steps || "").replace(/\r/g,"").split("\n");
+      if(lines.length === 1 && lines[0] === "") lines = [];
+      lines.forEach(function(ln){ aoa.push([ln]); });
+
+      // Bild als Base64 in Blöcken (Excel: max ~32767 Zeichen je Zelle)
+      if(rec.image){
+        aoa.push([]);
+        aoa.push([t("xl_image")]);
+        var b64 = String(rec.image), CH = 12000;
+        for(var ci=0; ci<b64.length; ci+=CH){ aoa.push([b64.slice(ci, ci+CH)]); }
+      }
+
+      var ws = XLSX.utils.aoa_to_sheet(aoa);
+      ws["!cols"] = [{wch:30},{wch:9},{wch:9},{wch:10}];
+      ws["F1"] = { t:"s", v:t("xl_back"), l:{ Target:"#'" + tocName + "'!A1", Tooltip:t("xl_back_tip") } };
+      if(!ws["!ref"] || XLSX.utils.decode_range(ws["!ref"]).e.c < 5){
+        ws["!ref"] = XLSX.utils.encode_range({s:{r:0,c:0}, e:{r:aoa.length-1, c:5}});
+      }
+      XLSX.utils.book_append_sheet(wb, ws, p.sheet);
+    });
+
+    var fname = "meine-rezepte.xlsx";
+    // Wenn möglich: 'Speichern unter'-Dialog (Ordner wird vom Browser gemerkt)
+    if(window.showSaveFilePicker){
+      try{
+        var wbout = XLSX.write(wb, {bookType:"xlsx", type:"array"});
+        var blob = new Blob([wbout], {type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
+        var handle = await window.showSaveFilePicker({
+          suggestedName: fname,
+          id: "rezepte-export",
+          types:[{description:"Excel", accept:{"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet":[".xlsx"]}}]
+        });
+        var writable = await handle.createWritable();
+        await writable.write(blob);
+        await writable.close();
+        status(t("st_exported", {n:plan.length}));
+        return;
+      }catch(err){
+        if(err && err.name === "AbortError"){ status(""); return; } // Nutzer hat abgebrochen
+        // andere Fehler (z. B. Browser blockiert Picker auf file://) -> klassischer Download
+      }
+    }
+    XLSX.writeFile(wb, fname);
+    status(t("st_exported_dl", {n:plan.length}));
+  });
+
+  /* ---- JSON-Export ---- */
+  document.getElementById("exportJson").addEventListener("click", async function(){
+    var saved = getSaved();
+    if(!Object.keys(saved).length){
+      saved = {}; saved[(recName.value || t("def_recname")).trim()] = snapshot();
+    }
+    var n = Object.keys(saved).length;
+    var payload = { app:"hefe-rezept-rechner", format:1, recipes:saved };
+    var blob = new Blob([JSON.stringify(payload, null, 2)], {type:"application/json"});
+    var fname = "meine-rezepte.json";
+    if(window.showSaveFilePicker){
+      try{
+        var handle = await window.showSaveFilePicker({
+          suggestedName: fname,
+          id: "rezepte-export",
+          types:[{description:"JSON", accept:{"application/json":[".json"]}}]
+        });
+        var writable = await handle.createWritable();
+        await writable.write(blob);
+        await writable.close();
+        status(t("st_exported_json", {n:n}));
+        return;
+      }catch(err){
+        if(err && err.name === "AbortError"){ status(""); return; }
+      }
+    }
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = fname;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 5000);
+    status(t("st_exported_json_dl", {n:n}));
+  });
+
+  /* ---- Excel-Import ---- */
+  function colIndex(header){
+    var idx = {rezept:-1, zutat:-1, menge:-1, einheit:-1, leit:-1};
+    header.forEach(function(h,i){
+      var s = String(h||"").toLowerCase();
+      // 'leit'/'lead'/'guía' VOR 'zutat'/'ingredient' prüfen (enthält dieselben Wörter)
+      if(s.indexOf("rezept")>-1 || s.indexOf("recipe")>-1 || s.indexOf("receta")>-1) idx.rezept=i;
+      else if(s.indexOf("leit")>-1 || s.indexOf("lead")>-1 || s.indexOf("gu")>-1) idx.leit=i;
+      else if(s.indexOf("zutat")>-1 || s.indexOf("ingredient")>-1 || s.indexOf("ingrediente")>-1) idx.zutat=i;
+      else if(s.indexOf("menge")>-1 || s.indexOf("amount")>-1 || s.indexOf("cantidad")>-1) idx.menge=i;
+      else if(s.indexOf("einheit")>-1 || s.indexOf("unit")>-1 || s.indexOf("unidad")>-1) idx.einheit=i;
+    });
+    return idx;
+  }
+  function isInstructionMarker(s){
+    var v = String(s==null?"":s).trim().toLowerCase();
+    return v==="anleitung" || v==="instructions" || v==="instrucciones";
+  }
+  function isImageMarker(s){
+    var v = String(s==null?"":s).trim().toLowerCase();
+    return v.indexOf("bild")===0 || v.indexOf("image")===0 || v.indexOf("imagen")===0;
+  }
+  function truthy(v){
+    var s = String(v==null?"":v).trim().toLowerCase();
+    return s==="ja"||s==="x"||s==="1"||s==="true"||s==="wahr";
+  }
+  // Importierte Rezepte übernehmen, Liste aktualisieren, erstes laden
+  function finishImport(imported){
+    var keys = Object.keys(imported);
+    if(!keys.length) return false;
+    var saved = getSaved();
+    keys.forEach(function(rn){ saved[rn]=imported[rn]; });
+    setSaved(saved);
+    refreshSavedList(keys[0]);
+    applyRecipe(imported[keys[0]]);
+    recName.value = keys[0];
+    status(t("st_imported", {n:keys.length}));
+    return true;
+  }
+  document.getElementById("importXlsx").addEventListener("change", function(ev){
+    var file = ev.target.files && ev.target.files[0];
+    if(!file) return;
+
+    // ---- JSON-Import ----
+    if(/\.json$/i.test(file.name)){
+      var jr = new FileReader();
+      jr.onload = function(e){
+        try{
+          var data = JSON.parse(e.target.result);
+          var recipes = (data && data.recipes && typeof data.recipes === "object") ? data.recipes
+                      : (data && typeof data === "object" && !Array.isArray(data)) ? data : null;
+          if(!recipes){ status(t("st_badjson"), true); return; }
+          var imported = {};
+          Object.keys(recipes).forEach(function(rn){
+            var r = normalizeRecipe(recipes[rn]);
+            if(!r.ingredients.length) return;
+            if(!r.ingredients.some(function(z){return z.ref;})) r.ingredients[0].ref = true;
+            if(r.image && String(r.image).indexOf("data:") !== 0) r.image = "";
+            imported[rn] = r;
+          });
+          if(!finishImport(imported)) status(t("st_badjson"), true);
+        }catch(err){ status(t("st_badjson"), true); }
+      };
+      jr.onerror = function(){ status(t("st_readfail"), true); };
+      jr.readAsText(file);
+      ev.target.value = "";
+      return;
+    }
+
+    // ---- Excel-Import ----
+    if(typeof XLSX === "undefined"){ status(t("st_noxlsx"), true); ev.target.value=""; return; }
+    var reader = new FileReader();
+    reader.onload = function(e){
+      try{
+        var wb = XLSX.read(e.target.result, {type:"array"});
+        var imported = {};
+        wb.SheetNames.forEach(function(sn){
+          var ws = wb.Sheets[sn];
+          if(!ws) return;
+          var data = XLSX.utils.sheet_to_json(ws, {header:1, blankrows:false});
+          if(!data.length) return;
+          var idx = colIndex(data[0]);
+          // echtes Rezeptblatt nur, wenn Zutat + eine Mengen-/Einheit-/Leitspalte vorhanden
+          if(idx.zutat < 0 || (idx.menge<0 && idx.einheit<0 && idx.leit<0)) return;
+          var ing = [], stepLines = [], imgChunks = [], mode = "ing";
+          for(var i=1;i<data.length;i++){
+            var row = data[i]; if(!row) continue;
+            var first = String(row[0]==null?"":row[0]).trim();
+            if(isImageMarker(first)){ mode = "image"; continue; }
+            if(isInstructionMarker(first)){ mode = "steps"; continue; }
+            if(mode === "image"){ if(first !== "") imgChunks.push(first); continue; }
+            if(mode === "steps"){ if(first !== "") stepLines.push(first); continue; }
+            var zn = String(row[idx.zutat]==null?"":row[idx.zutat]).trim();
+            if(!zn) continue;
+            var amt = idx.menge>-1 ? parseFloat(String(row[idx.menge]).replace(",",".")) : 0;
+            ing.push({
+              name: zn,
+              amount: isNaN(amt)?0:amt,
+              unit: idx.einheit>-1 ? String(row[idx.einheit]==null?"":row[idx.einheit]).trim() : "",
+              ref: idx.leit>-1 ? truthy(row[idx.leit]) : false
+            });
+          }
+          if(!ing.length) return;
+          if(!ing.some(function(z){return z.ref;})) ing[0].ref = true;
+          var rn = sn;
+          if(idx.rezept>-1 && data[1] && data[1][idx.rezept]!=null && String(data[1][idx.rezept]).trim()){
+            rn = String(data[1][idx.rezept]).trim();
+          }
+          var imgStr = imgChunks.join("");
+          if(imgStr && imgStr.indexOf("data:") !== 0) imgStr = ""; // nur echte Data-URLs übernehmen
+          imported[rn] = { ingredients: ing, steps: stepLines.join("\n"), image: imgStr };
+        });
+        if(!finishImport(imported)){ status(t("st_nosheets"), true); }
+      }catch(err){
+        status(t("st_readfail"), true);
+      }
+    };
+    reader.onerror = function(){ status(t("st_readfail"), true); };
+    reader.readAsArrayBuffer(file);
+    ev.target.value = ""; // gleiche Datei erneut wählbar
+  });
+
+  /* ============ SPRACHE ANWENDEN ============ */
+  function applyLang(){
+    document.documentElement.setAttribute("lang", lang);
+    document.querySelectorAll("[data-i18n]").forEach(function(el){
+      el.textContent = t(el.getAttribute("data-i18n"));
+    });
+    document.querySelectorAll("[data-i18n-html]").forEach(function(el){
+      el.innerHTML = t(el.getAttribute("data-i18n-html"));
+    });
+    document.querySelectorAll("[data-i18n-ph]").forEach(function(el){
+      el.setAttribute("placeholder", t(el.getAttribute("data-i18n-ph")));
+    });
+    document.querySelectorAll("[data-i18n-aria]").forEach(function(el){
+      el.setAttribute("aria-label", t(el.getAttribute("data-i18n-aria")));
+    });
+    document.querySelectorAll("[data-i18n-title]").forEach(function(el){
+      el.setAttribute("title", t(el.getAttribute("data-i18n-title")));
+    });
+    // dynamische Texte und Zeilen-Arias neu aufbauen
+    refreshSavedList(savedList.value);
+    render();          // Zeilen mit übersetzten Arias/Löschen-Titeln
+    updateFlourNote(parse(dry));
+    sdRefreshNote();
+    if(panels.list && !panels.list.hidden) buildOverview();
+  }
+
+  /* ---- Sprachmenü mit Flaggen ---- */
+  var FLAGS = {
+    de:'<svg viewBox="0 0 5 3" preserveAspectRatio="none"><rect width="5" height="3" fill="#000"/><rect width="5" height="2" y="1" fill="#DD0000"/><rect width="5" height="1" y="2" fill="#FFCE00"/></svg>',
+    en:'<svg viewBox="0 0 60 30" preserveAspectRatio="none"><rect width="60" height="30" fill="#012169"/><path d="M0,0 L60,30 M60,0 L0,30" stroke="#fff" stroke-width="6"/><path d="M0,0 L60,30 M60,0 L0,30" stroke="#C8102E" stroke-width="4"/><path d="M30,0 V30 M0,15 H60" stroke="#fff" stroke-width="10"/><path d="M30,0 V30 M0,15 H60" stroke="#C8102E" stroke-width="6"/></svg>',
+    es:'<svg viewBox="0 0 3 2" preserveAspectRatio="none"><rect width="3" height="2" fill="#AA151B"/><rect width="3" height="1" y="0.5" fill="#F1BF00"/></svg>'
+  };
+  var LANGS = [{code:"de",label:"Deutsch"},{code:"en",label:"English"},{code:"es",label:"Español"}];
+  var langPick = document.getElementById("langPick");
+  var langBtn = document.getElementById("langBtn");
+  var langMenu = document.getElementById("langMenu");
+  var langBtnFlag = document.getElementById("langBtnFlag");
+  var langBtnLabel = document.getElementById("langBtnLabel");
+
+  function labelFor(code){ for(var i=0;i<LANGS.length;i++){ if(LANGS[i].code===code) return LANGS[i].label; } return code; }
+  function setLangButton(){
+    langBtnFlag.innerHTML = FLAGS[lang] || "";
+    langBtnLabel.textContent = labelFor(lang);
+  }
+  function buildLangMenu(){
+    langMenu.innerHTML = "";
+    LANGS.forEach(function(L){
+      var li = document.createElement("li");
+      li.setAttribute("role","option");
+      li.setAttribute("data-lang", L.code);
+      li.setAttribute("aria-selected", L.code===lang ? "true" : "false");
+      li.innerHTML = '<span class="flag">' + (FLAGS[L.code]||"") + '</span><span>' + L.label + '</span>';
+      li.addEventListener("click", function(){ chooseLang(L.code); });
+      langMenu.appendChild(li);
+    });
+  }
+  function openMenu(){ langMenu.hidden=false; langPick.classList.add("open"); langBtn.setAttribute("aria-expanded","true"); }
+  function closeMenu(){ langMenu.hidden=true; langPick.classList.remove("open"); langBtn.setAttribute("aria-expanded","false"); }
+  function chooseLang(code){
+    if(I18N[code]){
+      lang = code;
+      try{ localStorage.setItem(LANG_KEY, lang); }catch(e){}
+      setLangButton(); buildLangMenu(); applyLang();
+    }
+    closeMenu();
+  }
+  langBtn.addEventListener("click", function(e){ e.stopPropagation(); if(langMenu.hidden) openMenu(); else closeMenu(); });
+  document.addEventListener("click", function(e){ if(!langPick.contains(e.target)) closeMenu(); });
+  document.addEventListener("keydown", function(e){ if(e.key==="Escape") closeMenu(); });
+  setLangButton(); buildLangMenu();
+
+  // Init
+  var initial = load();
+  rows = initial.ingredients;
+  stepsEl.value = initial.steps || "";
+  recImage = initial.image || "";
+  setImagePreview();
+  applyLang();        // setzt Sprache + ruft render() + refreshSavedList()
+  showTab("list");    // Alle Rezepte ist Standard beim Öffnen
+})();
+</script>
+</body>
+</html>
